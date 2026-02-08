@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ARPANKAUSHAL",
+    "enrollment_number": "240001",
+    "year": 1,
+    "gender": "MALE",
+    "preferences": {
+      "room_type": "Single",
+      "floor": 1
+    }
+  }
+]

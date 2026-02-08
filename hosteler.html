@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hosteler Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Hosteler</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashNav" aria-controls="dashNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="dashNav" aria-labelledby="dashNavLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="dashNavLabel">Menu</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="list-group">
+        <a href="#" id="dlink-home" class="list-group-item list-group-item-action">Home</a>
+        <a href="#" id="dlink-accommodation" class="list-group-item list-group-item-action">Current Accommodation</a>
+        <a href="#" id="dlink-payment" class="list-group-item list-group-item-action">Payment Portal</a>
+        <a href="#" id="dlink-complaint" class="list-group-item list-group-item-action">Complaint Center</a>
+        <a href="#" id="dlink-leave" class="list-group-item list-group-item-action">Leave Management</a>
+        <a href="#" id="dlink-messmenu" class="list-group-item list-group-item-action">Mess Menu</a>
+        <a href="#" id="dlink-logout" class="list-group-item list-group-item-action text-danger">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container my-4">
+    <section id="dhome" class="card p-4">
+      <h2 class="mb-2">Welcome, <span id="hostelerName">Hosteler</span></h2>
+    </section>
+
+    <section id="daccommodation" class="card p-4 mt-3" style="display:none;">
+      <h3>Current Accommodation</h3>
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Room Details</h5>
+          <p><strong>Room:</strong> <span id="roomName">—</span></p>
+          <p><strong>Capacity:</strong> <span id="roomCapacity">—</span></p>
+          <p><strong>Hostel Type:</strong> <span id="hostelType">—</span></p>
+        </div>
+        <div class="col-md-6">
+          <h5>Roommates</h5>
+          <ul id="roommatesList" class="list-group">
+            <!-- Roommates will be populated here -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="dpayment" class="card p-4 mt-3" style="display:none;">
+      <h3>Payment Portal</h3>
+      <div class="mb-3">
+        <h5>Fee Details</h5>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fee Type</th>
+              <th>Amount (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hostel Fee</td>
+              <td id="hostelFeeAmount">500</td>
+            </tr>
+            <tr>
+              <td>Mess Fee</td>
+              <td id="messFeeAmount">100</td>
+            </tr>
+            <tr>
+              <td><strong>Total</strong></td>
+              <td><strong id="totalFeeAmount">600</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <form id="hPayForm">
+        <div class="mb-2">
+          <label class="form-label">Hostel Fee (INR)</label>
+          <input type="number" class="form-control" id="hostelPayAmount" min="1" required readonly>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Mess Fee (INR)</label>
+          <input type="number" class="form-control" id="messPayAmount" min="1" required readonly>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Total Amount (INR)</label>
+          <input type="number" class="form-control" id="totalPayAmount" min="1" required readonly>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Payment Method</label>
+          <select class="form-select" id="hPayMethod" required>
+            <option value="">Select</option>
+            <option>UPI</option>
+            <option>Debit/Credit Card</option>
+            <option>Net Banking</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Pay Fees</button>
+      </form>
+      <div id="hPayMsg" class="mt-2 text-muted"></div>
+    </section>
+
+    <section id="dcomplaint" class="card p-4 mt-3" style="display:none;">
+      <h3>Complaint Center</h3>
+      <form id="complaintForm">
+        <div class="mb-2">
+          <label class="form-label">Subject</label>
+          <select class="form-select" id="cSubject" required>
+            <option value="">Select</option>
+            <option value="room_maintenance">Room Maintenance</option>
+            <option value="noise_complaint">Noise Complaint</option>
+            <option value="cleanliness">Cleanliness</option>
+            <option value="facilities">Facilities</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Details</label>
+          <textarea class="form-control" id="cDetails" rows="4" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+      </form>
+      <div id="cMsg" class="mt-2 text-muted"></div>
+    </section>
+
+    <section id="dleavemgmt" class="card p-4 mt-3" style="display:none;">
+      <h3>Leave Management</h3>
+      <form id="leaveForm">
+        <div class="mb-2">
+          <label class="form-label">Leave Type</label>
+          <select class="form-select" id="leaveType" required>
+            <option value="">Select</option>
+            <option value="home_visit">Home Visit</option>
+            <option value="medical_leave">Medical Leave</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Start Date</label>
+          <input type="date" class="form-control" id="leaveStartDate" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">End Date</label>
+          <input type="date" class="form-control" id="leaveEndDate" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Reason</label>
+          <textarea class="form-control" id="leaveReason" rows="4" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Apply for Leave</button>
+      </form>
+      <div id="leaveMsg" class="mt-2 text-muted"></div>
+      <h4 class="mt-4">Leave Status</h4>
+      <div id="leaveStatus"></div>
+    </section>
+
+    <section id="dhostelduties" class="card p-4 mt-3" style="display:none;">
+      <h3>Hostel Duties</h3>
+      <p>Details about hostel duties will be displayed here.</p>
+    </section>
+
+    <section id="dmessmenu" class="card p-4 mt-3" style="display:none;">
+      <h3>Weekly Mess Menu</h3>
+      <div id="menuContent">
+        <p>Loading menu...</p>
+      </div>
+    </section>
+
+    <section id="dlost-found" class="card p-4 mt-3" style="display:none;">
+      <h2>Lost & Found Board</h2>
+      <div class="mb-3">
+        <input type="text" id="lostFoundSearch" class="form-control" placeholder="Search items..." />
+        <select id="lostFoundFilter" class="form-select mt-2">
+          <option value="">Filter by location</option>
+          <option value="Block A">Block A</option>
+          <option value="Block B">Block B</option>
+          <option value="Block C">Block C</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <button class="btn btn-secondary me-2" onclick="switchTab('lost')">Lost Items</button>
+        <button class="btn btn-secondary" onclick="switchTab('found')">Found Items</button>
+      </div>
+      <div id="lostItems" class="mb-3">
+        <!-- Lost items will be injected here -->
+      </div>
+      <div id="foundItems" class="mb-3">
+        <!-- Found items will be injected here -->
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-success" onclick="openModal('reportLostModal')">Report Lost Item</button>
+        <button class="btn btn-success" onclick="openModal('reportFoundModal')">Report Found Item</button>
+      </div>
+
+      <!-- Report Lost Item Modal -->
+      <div class="modal fade" id="reportLostModal" tabindex="-1" aria-labelledby="reportLostModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="reportLostModalLabel">Report Lost Item</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <form id="lostItemForm">
+                <div class="mb-3">
+                  <label for="lostName" class="form-label">Item Name</label>
+                  <input type="text" class="form-control" id="lostName" required />
+                </div>
+                <div class="mb-3">
+                  <label for="lostDescription" class="form-label">Description</label>
+                  <textarea class="form-control" id="lostDescription" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                  <label for="lostDate" class="form-label">Date (DDMMYYYY)</label>
+                  <input type="text" class="form-control" id="lostDate" required />
+                </div>
+                <div class="mb-3">
+                  <label for="lostLocation" class="form-label">Location</label>
+                  <input type="text" class="form-control" id="lostLocation" required />
+                </div>
+                <div class="mb-3">
+                  <label for="lostContact" class="form-label">Contact Info (Optional)</label>
+                  <input type="text" class="form-control" id="lostContact" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Upload Image (Optional)</label>
+                  <input type="file" class="form-control" accept="image/*" />
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Lost Item</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Found Item Modal -->
+      <div class="modal fade" id="reportFoundModal" tabindex="-1" aria-labelledby="reportFoundModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="reportFoundModalLabel">Report Found Item</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <form id="foundItemForm">
+                <div class="mb-3">
+                  <label for="foundName" class="form-label">Item Name</label>
+                  <input type="text" class="form-control" id="foundName" required />
+                </div>
+                <div class="mb-3">
+                  <label for="foundDescription" class="form-label">Description</label>
+                  <textarea class="form-control" id="foundDescription" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                  <label for="foundDate" class="form-label">Date (DDMMYYYY)</label>
+                  <input type="text" class="form-control" id="foundDate" required />
+                </div>
+                <div class="mb-3">
+                  <label for="foundLocation" class="form-label">Location</label>
+                  <input type="text" class="form-control" id="foundLocation" required />
+                </div>
+                <div class="mb-3">
+                  <label for="foundContact" class="form-label">Contact Info (Optional)</label>
+                  <input type="text" class="form-control" id="foundContact" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Upload Image (Optional)</label>
+                  <input type="file" class="form-control" accept="image/*" />
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Found Item</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (async function(){
+      const stored = localStorage.getItem('currentHosteler');
+      if (!stored) { window.location.replace('index.html'); return; }
+      const hosteler = JSON.parse(stored);
+      document.getElementById('hostelerName').textContent = hosteler.name;
+      
+      // Load student data to get course year for fee calculation
+      let studentData = null;
+      try {
+        const studentsRes = await fetch('students.json', { cache: 'no-store' });
+        const students = await studentsRes.json();
+        studentData = students.find(s => String(s.rollno) === String(hosteler.rollno));
+      } catch (err) {
+        console.error('Error loading student data:', err);
+      }
+      
+      // Set fees based on semester
+      const hostelFee = 500; // Fixed hostel fee
+      const messFee = 100;   // Fixed mess fee
+      const totalFee = hostelFee + messFee;
+      
+      // Update fee display
+      document.getElementById('hostelFeeAmount').textContent = hostelFee;
+      document.getElementById('messFeeAmount').textContent = messFee;
+      document.getElementById('totalFeeAmount').textContent = totalFee;
+      
+      // Set form field values
+      document.getElementById('hostelPayAmount').value = hostelFee;
+      document.getElementById('messPayAmount').value = messFee;
+      document.getElementById('totalPayAmount').value = totalFee;
+
+      const off = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('dashNav'));
+      const show = id => {
+        ['dhome','daccommodation','dpayment','dcomplaint','dleavemgmt','dmessmenu'].forEach(x => document.getElementById(x).style.display = (x===id?'block':'none'));
+      };
+
+      document.getElementById('dlink-home').addEventListener('click', e=>{ e.preventDefault(); show('dhome'); off.hide(); });
+      document.getElementById('dlink-accommodation').addEventListener('click', e=>{ e.preventDefault(); show('daccommodation'); off.hide(); });
+      document.getElementById('dlink-payment').addEventListener('click', e=>{ e.preventDefault(); show('dpayment'); off.hide(); });
+      document.getElementById('dlink-complaint').addEventListener('click', e=>{ e.preventDefault(); show('dcomplaint'); off.hide(); });
+      document.getElementById('dlink-leave').addEventListener('click', e=>{ e.preventDefault(); show('dleavemgmt'); off.hide(); });
+      document.getElementById('dlink-messmenu').addEventListener('click', e=>{ e.preventDefault(); show('dmessmenu'); loadMessMenu(); off.hide(); });
+      document.getElementById('dlink-logout').addEventListener('click', e=>{ e.preventDefault(); localStorage.removeItem('currentHosteler'); window.location.replace('index.html'); });
+      
+      document.getElementById('leaveForm').addEventListener('submit', e=>{
+        e.preventDefault();
+        const type = document.getElementById('leaveType').value.trim();
+        const startDate = document.getElementById('leaveStartDate').value.trim();
+        const endDate = document.getElementById('leaveEndDate').value.trim();
+        const reason = document.getElementById('leaveReason').value.trim();
+        const msg = document.getElementById('leaveMsg');
+        if (!type || !startDate || !endDate || !reason) { msg.textContent = 'Please fill all fields.'; return; }
+        msg.textContent = 'Leave application submitted.';
+        e.target.reset();
+        
+        // Display sample leave status
+        const leaveStatusDiv = document.getElementById('leaveStatus');
+        leaveStatusDiv.innerHTML = '<p><strong>Status:</strong> Pending</p>';
+      });
+
+      document.getElementById('hPayForm').addEventListener('submit', e=>{
+        e.preventDefault();
+        const hostelAmt = parseFloat(document.getElementById('hostelPayAmount').value);
+        const messAmt = parseFloat(document.getElementById('messPayAmount').value);
+        const totalAmt = parseFloat(document.getElementById('totalPayAmount').value);
+        const method = document.getElementById('hPayMethod').value;
+        const msg = document.getElementById('hPayMsg');
+        
+        if (!(hostelAmt>0) || !(messAmt>0) || !(totalAmt>0) || !method) { 
+          msg.textContent = 'Please enter valid amounts and select a payment method.'; 
+          return; 
+        }
+        
+        msg.textContent = `Payment of ₹${totalAmt.toFixed(2)} via ${method} successful. Hostel fee: ₹${hostelAmt.toFixed(2)}, Mess fee: ₹${messAmt.toFixed(2)}`;
+      });
+
+      document.getElementById('complaintForm').addEventListener('submit', e=>{
+        e.preventDefault();
+        const subj = document.getElementById('cSubject').value.trim();
+        const det = document.getElementById('cDetails').value.trim();
+        const msg = document.getElementById('cMsg');
+        if (!subj || !det) { msg.textContent = 'Please fill all fields.'; return; }
+        msg.textContent = 'Complaint submitted. We will get back to you soon.';
+        e.target.reset();
+      });
+
+      // Load accommodation data
+      function loadAccommodation() {
+        // Sample accommodation data - in real app this would come from server
+        const accommodationData = {
+          "240001": {
+            roomName: "Boys Junior - Room 5",
+            capacity: 4,
+            hostelType: "Junior Boys Hostel",
+            roommates: ["ARPANKAUSHAL", "STUDENT240005", "STUDENT240009", "STUDENT240013"]
+          },
+          "240002": {
+            roomName: "Boys Junior - Room 3", 
+            capacity: 4,
+            hostelType: "Junior Boys Hostel",
+            roommates: ["STUDENT240002", "STUDENT240006", "STUDENT240010", "STUDENT240014"]
+          },
+          "240003": {
+            roomName: "Boys Senior - Room 8",
+            capacity: 3,
+            hostelType: "Senior Boys Hostel",
+            roommates: ["STUDENT240003", "STUDENT240007", "STUDENT240011"]
+          },
+          "240004": {
+            roomName: "Boys Senior - Room 12",
+            capacity: 2,
+            hostelType: "Senior Boys Hostel",
+            roommates: ["STUDENT240004", "STUDENT240008"]
+          },
+          "240026": {
+            roomName: "Girls Junior - Room 4",
+            capacity: 4,
+            hostelType: "Junior Girls Hostel",
+            roommates: ["STUDENT240026", "STUDENT240030", "STUDENT240034", "STUDENT240038"]
+          },
+          "240027": {
+            roomName: "Girls Senior - Room 7",
+            capacity: 3,
+            hostelType: "Senior Girls Hostel",
+            roommates: ["STUDENT240027", "STUDENT240031", "STUDENT240035"]
+          }
+          // Add more entries as needed
+        };
+
+        const data = accommodationData[hosteler.rollno];
+        if (data) {
+          document.getElementById('roomName').textContent = data.roomName;
+          document.getElementById('roomCapacity').textContent = data.capacity + " sharing";
+          document.getElementById('hostelType').textContent = data.hostelType;
+          
+          const roommatesList = document.getElementById('roommatesList');
+          roommatesList.innerHTML = '';
+          data.roommates.forEach(roommate => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = roommate;
+            roommatesList.appendChild(li);
+          });
+        } else {
+          document.getElementById('roomName').textContent = "Not assigned";
+          document.getElementById('roomCapacity').textContent = "—";
+          document.getElementById('hostelType').textContent = "—";
+          document.getElementById('roommatesList').innerHTML = '<li class="list-group-item text-muted">No roommates assigned</li>';
+        }
+      }
+
+      // Load weekly mess menu
+      function loadMessMenu() {
+        // Sample weekly menu data
+        const weeklyMenu = {
+          Monday: {
+            breakfast: "Aloo Paratha, Curd, Pickle, Tea/Coffee",
+            lunch: "Rice, Chapati, Paneer Butter Masala, Dal Tadka, Salad",
+            snacks: "Pakora, Tea",
+            dinner: "Roti, Rice, Mix Veg, Dal Fry, Salad"
+          },
+          Tuesday: {
+            breakfast: "Poha, Jalebi, Tea/Coffee",
+            lunch: "Rice, Chapati, Rajma, Boondi Raita, Salad",
+            snacks: "Sandwich, Tea",
+            dinner: "Roti, Rice, Aloo Matar, Dal Tadka, Salad"
+          },
+          Wednesday: {
+            breakfast: "Idli, Sambhar, Coconut Chutney, Tea/Coffee",
+            lunch: "Rice, Chapati, Chole, Bhature, Salad",
+            snacks: "Biscuit, Tea",
+            dinner: "Roti, Rice, Palak Paneer, Dal Fry, Salad"
+          },
+          Thursday: {
+            breakfast: "Upma, Coconut, Tea/Coffee",
+            lunch: "Rice, Chapati, Kadhi Pakoda, Salad",
+            snacks: "Vada, Tea",
+            dinner: "Roti, Rice, Baingan Bharta, Dal Tadka, Salad"
+          },
+          Friday: {
+            breakfast: "Poori, Aloo Sabzi, Tea/Coffee",
+            lunch: "Rice, Chapati, Matar Paneer, Jeera Rice, Salad",
+            snacks: "Samosa, Tea",
+            dinner: "Roti, Rice, Veg Kofta, Dal Fry, Salad"
+          },
+          Saturday: {
+            breakfast: "Dosa, Sambhar, Coconut Chutney, Tea/Coffee",
+            lunch: "Rice, Chapati, Dal Makhani, Salad",
+            snacks: "Kachori, Tea",
+            dinner: "Roti, Rice, Malai Kofta, Dal Tadka, Salad"
+          },
+          Sunday: {
+            breakfast: "Chole Bhature, Tea/Coffee",
+            lunch: "Rice, Chapati, Veg Biryani, Raita, Salad",
+            snacks: "Chat, Tea",
+            dinner: "Roti, Rice, Paneer Tikka Masala, Dal Fry, Ice Cream"
+          }
+        };
+
+        const menuContent = document.getElementById('menuContent');
+        menuContent.innerHTML = '<h4>This Week\'s Menu</h4>';
+        
+        // Create table for menu
+        let menuTable = '<table class="table table-bordered">';
+        menuTable += '<thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Snacks</th><th>Dinner</th></tr></thead><tbody>';
+        
+        for (const day in weeklyMenu) {
+          const meals = weeklyMenu[day];
+          menuTable += `<tr>
+            <td><strong>${day}</strong></td>
+            <td>${meals.breakfast}</td>
+            <td>${meals.lunch}</td>
+            <td>${meals.snacks}</td>
+            <td>${meals.dinner}</td>
+          </tr>`;
+        }
+        
+        menuTable += '</tbody></table>';
+        menuContent.innerHTML += menuTable;
+      }
+
+      loadAccommodation();
+    })();
+  </script>
+</body>
+</html>
