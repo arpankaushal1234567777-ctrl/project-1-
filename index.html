@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel/PG Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">DEI Hostel Management</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashNav" aria-controls="dashNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="dashNav" aria-labelledby="dashNavLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="dashNavLabel">Menu</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="list-group">
+        <a href="#" id="dlink-home" class="list-group-item list-group-item-action">Home</a>
+        <a href="#" id="dlink-about" class="list-group-item list-group-item-action">About Hostel</a>
+        <a href="#" id="dlink-mess" class="list-group-item list-group-item-action">Hostel Mess</a>
+        <a href="#" id="dlink-facilities" class="list-group-item list-group-item-action">Hostel Facilities</a>
+        <a href="#" id="dlink-rules" class="list-group-item list-group-item-action">Hostel Rules</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+
+  <section id="home-section" class="active">
+    <div class="card">
+      <h2>Welcome to DEI College</h2>
+      <section id="about-hostel">
+        <h3>About Hostel</h3>
+        <p>Our hostels provide a safe and comfortable living environment for students.</p>
+      </section>
+      <section id="mess-of-hostel">
+        <h3>Mess of Hostel</h3>
+        <p>Our mess provides nutritious food to students.</p>
+      </section>
+      <section id="hostel-facilities">
+        <h3>Hostel Facilities</h3>
+        <p>We offer various facilities including Wi-Fi, laundry, and recreational areas.</p>
+      </section>
+      <section id="hostel-rules">
+        <h3>Hostel Rules</h3>
+        <p>Students are expected to follow the rules and regulations of the hostel.</p>
+      </section>
+      <p>Dayalbagh Educational Institute (DEI) is renowned for its holistic education, vibrant campus life, and commitment to excellence. Our hostels provide safe, comfortable, and well-managed accommodation for students with modern facilities and a focus on community living.</p>
+      <div class="alert alert-info mt-3">
+        <h4 class="alert-heading">Notices</h4>
+          <ul class="mb-0">
+            <li>Hostel registration opens on 1st October 2025.</li>
+            <li><a href="hostel_rules.txt" download>Download Hostel Rules</a></li>
+          </ul>
+      </div>
+      <div class="home-actions">
+        <button id="btnStartRegister" class="submit">Register for Hostel</button>
+        <button id="btnHostelerLogin" class="submit" style="margin-left:10px;">Login Current Hosteler</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="verify-section">
+    <div class="card">
+      <h2>Student Verification</h2>
+      <form id="verifyForm">
+        <label>Enrollment Number:</label>
+        <input type="text" id="rollno" required maxlength="6" pattern="[0-9]{6}" placeholder="6-digit enrollment number">
+        <label>Date of Birth (DDMMYYYY):</label>
+        <input type="text" id="dob" required pattern="[0-9]{8}" placeholder="DDMMYYYY (e.g., 05032002)">
+
+
+        <button type="submit" class="submit">Verify</button>
+      </form>
+      <div id="verifyMessage" class="status"></div>
+    </div>
+  </section>
+
+  <section id="form-section">
+    <div class="card">
+      <h2>Hostel Registration</h2>
+      <form id="studentForm">
+        <label>Name:</label>
+        <input type="text" id="name" required>
+
+        <label>Age:</label>
+        <input type="number" id="age" required readonly>
+
+        <label>Semester:</label>
+        <select id="studyYear" required>
+          <option value="">Select</option>
+          <option value="1">1st Semester</option>
+          <option value="2">2nd Semester</option>
+          <option value="3">3rd Semester</option>
+          <option value="4">4th Semester</option>
+          <option value="5">5th Semester</option>
+          <option value="6">6th Semester</option>
+          <option value="7">7th Semester</option>
+          <option value="8">8th Semester</option>
+        </select>
+
+
+
+        <label>Accommodation Type:</label>
+        <select id="accommodation" required>
+          <option value="">Select</option>
+          <option value="4">4 Sharing</option>
+          <option value="3">3 Sharing</option>
+          <option value="2">2 Sharing</option>
+        </select>
+
+        <label>Date of Birth (DDMMYYYY):</label>
+        <input type="text" id="reg-dob" required pattern="[0-9]{8}" placeholder="DDMMYYYY (e.g., 05032002)" readonly>
+        
+        <label>Habits (check all that apply):</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="late-night"> Late Night Habits</label>
+          <label><input type="checkbox" value="early-morning"> Early Morning Routine</label>
+          <label><input type="checkbox" value="studious"> Likes Group Study</label>
+          <label><input type="checkbox" value="quiet"> Prefers Quiet Environment</label>
+          <label><input type="checkbox" value="sports"> Sports Enthusiast</label>
+        </div>
+
+        <button type="button" id="proceedToUndertaking" class="submit">Proceed to Undertaking</button>
+      </form>
+    </div>
+
+  </section>
+
+  <section id="guardian-section">
+    <div class="card">
+      <h2>Guardian Details</h2>
+      <form id="guardianForm">
+        <label>Guardian's Name:</label>
+        <input type="text" id="guardianName" required>
+
+        <label>Relationship with Student:</label>
+        <input type="text" id="guardianRelation" required>
+
+        <label>Guardian's Contact Number:</label>
+        <input type="text" id="guardianContact" required pattern="[0-9]{10}" placeholder="10-digit contact number">
+
+        <label>Guardian's Address:</label>
+        <textarea id="guardianAddress" required></textarea>
+
+        <button type="submit" class="submit">Submit Guardian Details</button>
+      </form>
+      <div id="guardianMessage" class="status"></div>
+    </div>
+  </section>
+
+  <section id="undertaking-section">
+    <div class="card">
+      <h2>Student Undertaking</h2>
+      <div class="undertaking-content">
+        <h4>Anti-Ragging Policy Undertaking</h4>
+        <p>I, <strong id="studentNameUndertaking">[Student Name]</strong>, hereby undertake that:</p>
+        
+        <div class="policy-points">
+          <ol>
+            <li>I will not engage in any form of ragging, harassment, or bullying of fellow students.</li>
+            <li>I understand that ragging is a criminal offense punishable under the law.</li>
+            <li>I will report any incidents of ragging that I witness to the hostel authorities immediately.</li>
+            <li>I will maintain a respectful and friendly environment in the hostel.</li>
+            <li>I will follow all hostel rules and regulations strictly.</li>
+            <li>I understand that violation of this undertaking may result in immediate expulsion from the hostel.</li>
+            <li>I will not participate in any activities that may cause physical or mental harm to others.</li>
+            <li>I will treat all hostel residents with dignity and respect regardless of their background.</li>
+          </ol>
+        </div>
+
+        <div class="agreement-section">
+          <label class="agreement-checkbox">
+            <input type="checkbox" id="agreeUndertaking" required>
+            <span class="checkmark"></span>
+            I have read and understood the above undertaking and agree to abide by all the terms and conditions mentioned.
+          </label>
+        </div>
+
+        <div class="undertaking-actions">
+          <button type="button" id="backToRegistration" class="btn btn-secondary">Back to Registration</button>
+          <button type="button" id="submitRegistration" class="submit" disabled>Submit Registration</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="allotment-section">
+    <div class="card">
+      <h2>Room Allotment</h2>
+      <div id="roomList"></div>
+    </div>
+  </section>
+
+  <section id="payment-section">
+    
+  </section>
+
+  <section id="hosteler-section">
+    <div class="card">
+      <h2>Current Hosteler Login</h2>
+      <form id="hostelerForm">
+        <label>Enrollment Number:</label>
+        <input type="text" id="hRollno" required maxlength="6" pattern="[0-9]{6}" placeholder="6-digit enrollment number">
+
+        <label>Date of Birth (DDMMYYYY):</label>
+        <input type="text" id="hDob" required pattern="[0-9]{8}" placeholder="DDMMYYYY (e.g., 05032002)">
+
+        <button type="submit" class="submit">Login</button>
+      </form>
+      <div id="hostelerMessage" class="status"></div>
+    </div>
+  </section>
+
+  <section id="about-section">
+    <div class="card">
+      <h2>About Hostel</h2>
+      <p>Our hostels provide a safe and comfortable living environment for students. We offer modern amenities and facilities to ensure a conducive atmosphere for both academic and personal growth.</p>
+      
+      <h3>Hostel Features</h3>
+      <ul>
+        <li>24/7 Security</li>
+        <li>High-speed Wi-Fi</li>
+        <li>Medical Facilities</li>
+      </ul>
+      
+      <h3>Contact Information</h3>
+      <p>For any queries regarding hostel facilities, please contact the Hostel Office:</p>
+      <p>Email: hostel@dei.ac.in<br>Phone: +91-562-1234567</p>
+    </div>
+  </section>
+
+  <section id="mess-section">
+    <div class="card">
+      <h2>Hostel Mess</h2>
+      <p>Our mess provides nutritious and hygienic food to students. We offer a variety of cuisines to cater to different tastes and dietary requirements.</p>
+      
+      <h3>Mess Timings</h3>
+      <ul>
+        <li>Lunch: 12:30 PM - 2:30 PM</li> 
+        <li>Dinner: 7:30 PM - 9:30 PM</li>
+      </ul>
+      
+      <h3>Special Dietary Accommodations</h3>
+      <p>We can accommodate special dietary needs for students with medical conditions or specific dietary restrictions. Please contact the mess manager for arrangements.</p>
+    </div>
+  </section>
+
+  <section id="facilities-section">
+    <div class="card">
+      <h2>Hostel Facilities</h2>
+      <p>We offer various facilities to ensure a comfortable and enriching hostel experience for our students.</p>
+      
+      <h3>Room Facilities</h3>
+      <ul>
+        <li>Furnished rooms with beds, study tables, and chairs</li>
+        <li>24/7 electricity and water supply</li>
+        <li>High-speed Wi-Fi connectivity</li>
+        <li>Attached bathrooms</li>
+      </ul>
+      
+      <h3>Common Facilities</h3>
+      <ul>
+        <li>TV and reading rooms</li>
+        <li>Gymnasium</li>
+        <li>Study halls</li>
+        <li>Medical facilities</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="rules-section">
+    <div class="card">
+      <h2>Hostel Rules</h2>
+      <p>Students are expected to follow the rules and regulations of the hostel to maintain a harmonious living environment for all residents.</p>
+      
+      <h3>General Rules</h3>
+      <ol>
+        <li>All residents must carry their ID cards at all times.</li>
+        <li>Visiting hours for guests are from 10:00 AM to 6:00 PM.</li>
+        <li>Smoking and alcohol consumption are strictly prohibited.</li>
+        <li>Any form of ragging or harassment will not be tolerated.</li>
+        <li>Residents must maintain silence after 10:00 PM.</li>
+        <li>Personal vehicles are not allowed inside the hostel premises.</li>
+      </ol>
+      
+      <h3>Attendance Policy</h3>
+      <p>Residents are required to inform the hostel authorities if they plan to stay outside the hostel for any reason. Absence without prior permission may result in disciplinary action.</p>
+      
+      <div class="mt-3">
+        <a href="hostel_rules.txt" download class="btn btn-primary">Download Complete Hostel Rules</a>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>© <span id="year"></span> Arpan Kaushal. All trademarks are the property of their respective owners.</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (function(){
+      const off = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('dashNav'));
+
+      document.getElementById('dlink-home').addEventListener('click', e=>{ 
+        e.preventDefault(); 
+        showSection('home-section');
+        off.hide(); 
+      });
+
+      document.getElementById('dlink-about').addEventListener('click', e=>{ 
+        e.preventDefault(); 
+        showSection('about-section');
+        off.hide(); 
+      });
+
+      document.getElementById('dlink-mess').addEventListener('click', e=>{ 
+        e.preventDefault(); 
+        showSection('mess-section');
+        off.hide(); 
+      });
+
+      document.getElementById('dlink-facilities').addEventListener('click', e=>{ 
+        e.preventDefault(); 
+        showSection('facilities-section');
+        off.hide(); 
+      });
+
+      document.getElementById('dlink-rules').addEventListener('click', e=>{ 
+        e.preventDefault(); 
+        showSection('rules-section');
+        off.hide(); 
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+[
+  { "rollno": "240001", "name": "ARPANKAUSHAL", "hostelno": "1000", "dob": "05032002" },
+  { "rollno": "240002", "name": "STUDENT240002", "hostelno": "1001", "dob": "15072004" },
+  { "rollno": "240003", "name": "STUDENT240003", "hostelno": "1002", "dob": "25122000" },
+  { "rollno": "240004", "name": "STUDENT240004", "hostelno": "1003", "dob": "10052003" },
+  { "rollno": "240005", "name": "STUDENT240005", "hostelno": "1004", "dob": "02092001" },
+  { "rollno": "240006", "name": "STUDENT240006", "hostelno": "1005", "dob": "18012005" },
+  { "rollno": "240007", "name": "STUDENT240007", "hostelno": "1006", "dob": "22042002" },
+  { "rollno": "240008", "name": "STUDENT240008", "hostelno": "1007", "dob": "07112000" },
+  { "rollno": "240009", "name": "STUDENT240009", "hostelno": "1008", "dob": "30062004" },
+  { "rollno": "240010", "name": "STUDENT240010", "hostelno": "1009", "dob": "12082003" },
+  { "rollno": "240041", "name": "STUDENT240041", "hostelno": "1010", "dob": "02022000" },
+  { "rollno": "240042", "name": "STUDENT240042", "hostelno": "1011", "dob": "21092003" },
+  { "rollno": "240043", "name": "STUDENT240043", "hostelno": "1012", "dob": "13072004" },
+  { "rollno": "240044", "name": "STUDENT240044", "hostelno": "1013", "dob": "05052001" },
+  { "rollno": "240045", "name": "STUDENT240045", "hostelno": "1014", "dob": "18102005" },
+  { "rollno": "240046", "name": "STUDENT240046", "hostelno": "1015", "dob": "24022002" },
+  { "rollno": "240047", "name": "STUDENT240047", "hostelno": "1016", "dob": "07082000" },
+  { "rollno": "240048", "name": "STUDENT240048", "hostelno": "1017", "dob": "19042003" },
+  { "rollno": "240049", "name": "STUDENT240049", "hostelno": "1018", "dob": "29012004" },
+  { "rollno": "240050", "name": "STUDENT240050", "hostelno": "1019", "dob": "11122001" },
+  {
+    "rollno": "240001",
+    "name": "ARPANKAUSHAL",
+    "hostelno": "1000",
+    "dob": "05032002",
+    "lostItems": [],
+    "foundItems": []
+  }
+]
