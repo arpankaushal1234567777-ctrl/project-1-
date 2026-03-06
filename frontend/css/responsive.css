@@ -1,0 +1,65 @@
+/* Responsive styles */
+
+@media (max-width: 900px) {
+  .nav-links {
+    gap: 1.1rem;
+  }
+
+  .hero {
+    min-height: 60vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav-links {
+    position: fixed;
+    inset-block-start: 56px;
+    inset-inline: 0;
+    background: rgba(15, 23, 42, 0.95);
+    flex-direction: column;
+    padding-block: 1.4rem 1.8rem;
+    transform: translateY(-120%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .nav-links li a {
+    color: #e5e7eb;
+    font-size: 1rem;
+  }
+
+  .nav-links.active {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .hero {
+    padding-block: 3.5rem;
+  }
+
+  .about-preview,
+  .gallery-preview {
+    padding: 1.5rem 1.25rem 1.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  section {
+    padding-block: 3rem;
+  }
+
+  .section-title {
+    font-size: 1.35rem;
+  }
+
+  .gallery-grid img {
+    height: 140px;
+  }
+}
+
