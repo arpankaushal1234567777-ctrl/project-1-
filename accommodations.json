@@ -1,0 +1,38 @@
+{
+  "240001": {
+    "roomName": "Boys Junior - Room 5",
+    "capacity": 4,
+    "hostelType": "Junior Boys Hostel",
+    "roommates": ["ARPANKAUSHAL", "STUDENT240005", "STUDENT240009", "STUDENT240013"]
+  },
+  "240002": {
+    "roomName": "Boys Junior - Room 3",
+    "capacity": 4,
+    "hostelType": "Junior Boys Hostel",
+    "roommates": ["STUDENT240002", "STUDENT240006", "STUDENT240010", "STUDENT240014"]
+  },
+  "240003": {
+    "roomName": "Boys Senior - Room 8",
+    "capacity": 3,
+    "hostelType": "Senior Boys Hostel",
+    "roommates": ["STUDENT240003", "STUDENT240007", "STUDENT240011"]
+  },
+  "240004": {
+    "roomName": "Boys Senior - Room 12",
+    "capacity": 2,
+    "hostelType": "Senior Boys Hostel",
+    "roommates": ["STUDENT240004", "STUDENT240008"]
+  },
+  "240026": {
+    "roomName": "Girls Junior - Room 4",
+    "capacity": 4,
+    "hostelType": "Junior Girls Hostel",
+    "roommates": ["STUDENT240026", "STUDENT240030", "STUDENT240034", "STUDENT240038"]
+  },
+  "240027": {
+    "roomName": "Girls Senior - Room 7",
+    "capacity": 3,
+    "hostelType": "Senior Girls Hostel",
+    "roommates": ["STUDENT240027", "STUDENT240031", "STUDENT240035"]
+  }
+}

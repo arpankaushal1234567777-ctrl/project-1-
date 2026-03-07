@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hosteler Dashboard</title>
+  <script src="theme.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <nav class="navbar navbar-dark bg-dark">
     <div class="container-fluid">
       <a class="navbar-brand" href="#">Hosteler</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashNav" aria-controls="dashNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+      <div class="d-flex align-items-center gap-2">
+        <button id="themeToggle" class="btn btn-outline-light btn-sm" type="button" aria-pressed="false">Dark Mode</button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashNav" aria-controls="dashNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
     </div>
   </nav>
 
@@ -29,6 +34,7 @@
         <a href="#" id="dlink-complaint" class="list-group-item list-group-item-action">Complaint Center</a>
         <a href="#" id="dlink-leave" class="list-group-item list-group-item-action">Leave Management</a>
         <a href="#" id="dlink-messmenu" class="list-group-item list-group-item-action">Mess Menu</a>
+        <a href="#" id="dlink-lostfound" class="list-group-item list-group-item-action">Lost &amp; Found</a>
         <a href="#" id="dlink-logout" class="list-group-item list-group-item-action text-danger">Logout</a>
       </div>
     </div>
@@ -290,20 +296,11 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     (async function(){
+      const API_BASE = '/api';
       const stored = localStorage.getItem('currentHosteler');
       if (!stored) { window.location.replace('index.html'); return; }
       const hosteler = JSON.parse(stored);
       document.getElementById('hostelerName').textContent = hosteler.name;
-      
-      // Load student data to get course year for fee calculation
-      let studentData = null;
-      try {
-        const studentsRes = await fetch('students.json', { cache: 'no-store' });
-        const students = await studentsRes.json();
-        studentData = students.find(s => String(s.rollno) === String(hosteler.rollno));
-      } catch (err) {
-        console.error('Error loading student data:', err);
-      }
       
       // Set fees based on semester
       const hostelFee = 500; // Fixed hostel fee
@@ -322,7 +319,10 @@
 
       const off = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('dashNav'));
       const show = id => {
-        ['dhome','daccommodation','dpayment','dcomplaint','dleavemgmt','dmessmenu'].forEach(x => document.getElementById(x).style.display = (x===id?'block':'none'));
+        ['dhome','daccommodation','dpayment','dcomplaint','dleavemgmt','dmessmenu','dlost-found'].forEach(x => {
+          const el = document.getElementById(x);
+          if (el) el.style.display = (x===id?'block':'none');
+        });
       };
 
       document.getElementById('dlink-home').addEventListener('click', e=>{ e.preventDefault(); show('dhome'); off.hide(); });
@@ -331,9 +331,10 @@
       document.getElementById('dlink-complaint').addEventListener('click', e=>{ e.preventDefault(); show('dcomplaint'); off.hide(); });
       document.getElementById('dlink-leave').addEventListener('click', e=>{ e.preventDefault(); show('dleavemgmt'); off.hide(); });
       document.getElementById('dlink-messmenu').addEventListener('click', e=>{ e.preventDefault(); show('dmessmenu'); loadMessMenu(); off.hide(); });
+      document.getElementById('dlink-lostfound').addEventListener('click', e=>{ e.preventDefault(); show('dlost-found'); loadLostFound(); off.hide(); });
       document.getElementById('dlink-logout').addEventListener('click', e=>{ e.preventDefault(); localStorage.removeItem('currentHosteler'); window.location.replace('index.html'); });
       
-      document.getElementById('leaveForm').addEventListener('submit', e=>{
+      document.getElementById('leaveForm').addEventListener('submit', async e=>{
         e.preventDefault();
         const type = document.getElementById('leaveType').value.trim();
         const startDate = document.getElementById('leaveStartDate').value.trim();
@@ -341,15 +342,25 @@
         const reason = document.getElementById('leaveReason').value.trim();
         const msg = document.getElementById('leaveMsg');
         if (!type || !startDate || !endDate || !reason) { msg.textContent = 'Please fill all fields.'; return; }
-        msg.textContent = 'Leave application submitted.';
-        e.target.reset();
-        
-        // Display sample leave status
-        const leaveStatusDiv = document.getElementById('leaveStatus');
-        leaveStatusDiv.innerHTML = '<p><strong>Status:</strong> Pending</p>';
+        msg.textContent = 'Submitting...';
+        try {
+          const res = await fetch(`${API_BASE}/leaves`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rollno: hosteler.rollno, leaveType: type, startDate, endDate, reason })
+          });
+          const payload = await res.json();
+          if (!res.ok) throw new Error(payload.message || 'Failed to submit leave.');
+          msg.textContent = 'Leave application submitted.';
+          e.target.reset();
+          const leaveStatusDiv = document.getElementById('leaveStatus');
+          leaveStatusDiv.innerHTML = '<p><strong>Status:</strong> Pending</p>';
+        } catch (err) {
+          msg.textContent = err.message || 'Failed to submit leave.';
+        }
       });
 
-      document.getElementById('hPayForm').addEventListener('submit', e=>{
+      document.getElementById('hPayForm').addEventListener('submit', async e=>{
         e.preventDefault();
         const hostelAmt = parseFloat(document.getElementById('hostelPayAmount').value);
         const messAmt = parseFloat(document.getElementById('messPayAmount').value);
@@ -361,65 +372,58 @@
           msg.textContent = 'Please enter valid amounts and select a payment method.'; 
           return; 
         }
-        
-        msg.textContent = `Payment of ₹${totalAmt.toFixed(2)} via ${method} successful. Hostel fee: ₹${hostelAmt.toFixed(2)}, Mess fee: ₹${messAmt.toFixed(2)}`;
+        msg.textContent = 'Processing payment...';
+        try {
+          const res = await fetch(`${API_BASE}/payments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              rollno: hosteler.rollno,
+              amount: totalAmt,
+              method,
+              items: [
+                { type: 'hostel', amount: hostelAmt },
+                { type: 'mess', amount: messAmt }
+              ]
+            })
+          });
+          const payload = await res.json();
+          if (!res.ok) throw new Error(payload.message || 'Payment failed.');
+          msg.textContent = `Payment of ₹${totalAmt.toFixed(2)} via ${method} successful. Hostel fee: ₹${hostelAmt.toFixed(2)}, Mess fee: ₹${messAmt.toFixed(2)}`;
+        } catch (err) {
+          msg.textContent = err.message || 'Payment failed.';
+        }
       });
 
-      document.getElementById('complaintForm').addEventListener('submit', e=>{
+      document.getElementById('complaintForm').addEventListener('submit', async e=>{
         e.preventDefault();
         const subj = document.getElementById('cSubject').value.trim();
         const det = document.getElementById('cDetails').value.trim();
         const msg = document.getElementById('cMsg');
         if (!subj || !det) { msg.textContent = 'Please fill all fields.'; return; }
-        msg.textContent = 'Complaint submitted. We will get back to you soon.';
-        e.target.reset();
+        msg.textContent = 'Submitting...';
+        try {
+          const res = await fetch(`${API_BASE}/complaints`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rollno: hosteler.rollno, subject: subj, details: det })
+          });
+          const payload = await res.json();
+          if (!res.ok) throw new Error(payload.message || 'Failed to submit complaint.');
+          msg.textContent = 'Complaint submitted. We will get back to you soon.';
+          e.target.reset();
+        } catch (err) {
+          msg.textContent = err.message || 'Failed to submit complaint.';
+        }
       });
 
       // Load accommodation data
-      function loadAccommodation() {
-        // Sample accommodation data - in real app this would come from server
-        const accommodationData = {
-          "240001": {
-            roomName: "Boys Junior - Room 5",
-            capacity: 4,
-            hostelType: "Junior Boys Hostel",
-            roommates: ["ARPANKAUSHAL", "STUDENT240005", "STUDENT240009", "STUDENT240013"]
-          },
-          "240002": {
-            roomName: "Boys Junior - Room 3", 
-            capacity: 4,
-            hostelType: "Junior Boys Hostel",
-            roommates: ["STUDENT240002", "STUDENT240006", "STUDENT240010", "STUDENT240014"]
-          },
-          "240003": {
-            roomName: "Boys Senior - Room 8",
-            capacity: 3,
-            hostelType: "Senior Boys Hostel",
-            roommates: ["STUDENT240003", "STUDENT240007", "STUDENT240011"]
-          },
-          "240004": {
-            roomName: "Boys Senior - Room 12",
-            capacity: 2,
-            hostelType: "Senior Boys Hostel",
-            roommates: ["STUDENT240004", "STUDENT240008"]
-          },
-          "240026": {
-            roomName: "Girls Junior - Room 4",
-            capacity: 4,
-            hostelType: "Junior Girls Hostel",
-            roommates: ["STUDENT240026", "STUDENT240030", "STUDENT240034", "STUDENT240038"]
-          },
-          "240027": {
-            roomName: "Girls Senior - Room 7",
-            capacity: 3,
-            hostelType: "Senior Girls Hostel",
-            roommates: ["STUDENT240027", "STUDENT240031", "STUDENT240035"]
-          }
-          // Add more entries as needed
-        };
-
-        const data = accommodationData[hosteler.rollno];
-        if (data) {
+      async function loadAccommodation() {
+        try {
+          const res = await fetch(`${API_BASE}/accommodations/${encodeURIComponent(hosteler.rollno)}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Accommodation not found.');
+          const payload = await res.json();
+          const data = payload.data;
           document.getElementById('roomName').textContent = data.roomName;
           document.getElementById('roomCapacity').textContent = data.capacity + " sharing";
           document.getElementById('hostelType').textContent = data.hostelType;
@@ -432,7 +436,7 @@
             li.textContent = roommate;
             roommatesList.appendChild(li);
           });
-        } else {
+        } catch (_) {
           document.getElementById('roomName').textContent = "Not assigned";
           document.getElementById('roomCapacity').textContent = "—";
           document.getElementById('hostelType').textContent = "—";
@@ -441,77 +445,150 @@
       }
 
       // Load weekly mess menu
-      function loadMessMenu() {
-        // Sample weekly menu data
-        const weeklyMenu = {
-          Monday: {
-            breakfast: "Aloo Paratha, Curd, Pickle, Tea/Coffee",
-            lunch: "Rice, Chapati, Paneer Butter Masala, Dal Tadka, Salad",
-            snacks: "Pakora, Tea",
-            dinner: "Roti, Rice, Mix Veg, Dal Fry, Salad"
-          },
-          Tuesday: {
-            breakfast: "Poha, Jalebi, Tea/Coffee",
-            lunch: "Rice, Chapati, Rajma, Boondi Raita, Salad",
-            snacks: "Sandwich, Tea",
-            dinner: "Roti, Rice, Aloo Matar, Dal Tadka, Salad"
-          },
-          Wednesday: {
-            breakfast: "Idli, Sambhar, Coconut Chutney, Tea/Coffee",
-            lunch: "Rice, Chapati, Chole, Bhature, Salad",
-            snacks: "Biscuit, Tea",
-            dinner: "Roti, Rice, Palak Paneer, Dal Fry, Salad"
-          },
-          Thursday: {
-            breakfast: "Upma, Coconut, Tea/Coffee",
-            lunch: "Rice, Chapati, Kadhi Pakoda, Salad",
-            snacks: "Vada, Tea",
-            dinner: "Roti, Rice, Baingan Bharta, Dal Tadka, Salad"
-          },
-          Friday: {
-            breakfast: "Poori, Aloo Sabzi, Tea/Coffee",
-            lunch: "Rice, Chapati, Matar Paneer, Jeera Rice, Salad",
-            snacks: "Samosa, Tea",
-            dinner: "Roti, Rice, Veg Kofta, Dal Fry, Salad"
-          },
-          Saturday: {
-            breakfast: "Dosa, Sambhar, Coconut Chutney, Tea/Coffee",
-            lunch: "Rice, Chapati, Dal Makhani, Salad",
-            snacks: "Kachori, Tea",
-            dinner: "Roti, Rice, Malai Kofta, Dal Tadka, Salad"
-          },
-          Sunday: {
-            breakfast: "Chole Bhature, Tea/Coffee",
-            lunch: "Rice, Chapati, Veg Biryani, Raita, Salad",
-            snacks: "Chat, Tea",
-            dinner: "Roti, Rice, Paneer Tikka Masala, Dal Fry, Ice Cream"
-          }
-        };
-
+      async function loadMessMenu() {
         const menuContent = document.getElementById('menuContent');
-        menuContent.innerHTML = '<h4>This Week\'s Menu</h4>';
-        
-        // Create table for menu
-        let menuTable = '<table class="table table-bordered">';
-        menuTable += '<thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Snacks</th><th>Dinner</th></tr></thead><tbody>';
-        
-        for (const day in weeklyMenu) {
-          const meals = weeklyMenu[day];
-          menuTable += `<tr>
-            <td><strong>${day}</strong></td>
-            <td>${meals.breakfast}</td>
-            <td>${meals.lunch}</td>
-            <td>${meals.snacks}</td>
-            <td>${meals.dinner}</td>
-          </tr>`;
+        menuContent.innerHTML = '<p>Loading menu...</p>';
+        try {
+          const res = await fetch(`${API_BASE}/mess-menu`, { cache: 'no-store' });
+          const payload = await res.json();
+          const weeklyMenu = payload.data || {};
+          menuContent.innerHTML = '<h4>This Week\'s Menu</h4>';
+          let menuTable = '<table class="table table-bordered">';
+          menuTable += '<thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Snacks</th><th>Dinner</th></tr></thead><tbody>';
+          
+          for (const day in weeklyMenu) {
+            const meals = weeklyMenu[day];
+            menuTable += `<tr>
+              <td><strong>${day}</strong></td>
+              <td>${meals.breakfast}</td>
+              <td>${meals.lunch}</td>
+              <td>${meals.snacks}</td>
+              <td>${meals.dinner}</td>
+            </tr>`;
+          }
+          
+          menuTable += '</tbody></table>';
+          menuContent.innerHTML += menuTable;
+        } catch (err) {
+          menuContent.innerHTML = '<p class="text-muted">Unable to load menu.</p>';
         }
-        
-        menuTable += '</tbody></table>';
-        menuContent.innerHTML += menuTable;
       }
+
+      async function loadLostFound() {
+        try {
+          const [lostRes, foundRes] = await Promise.all([
+            fetch(`${API_BASE}/hostelers/${encodeURIComponent(hosteler.rollno)}/lost-items`, { cache: 'no-store' }),
+            fetch(`${API_BASE}/hostelers/${encodeURIComponent(hosteler.rollno)}/found-items`, { cache: 'no-store' })
+          ]);
+          const lostPayload = await lostRes.json();
+          const foundPayload = await foundRes.json();
+          renderLostFound(lostPayload.data || [], foundPayload.data || []);
+        } catch (err) {
+          renderLostFound([], []);
+        }
+      }
+
+      function renderLostFound(lostItems, foundItems) {
+        const lostContainer = document.getElementById('lostItems');
+        const foundContainer = document.getElementById('foundItems');
+        const search = (document.getElementById('lostFoundSearch').value || '').toLowerCase();
+        const filter = document.getElementById('lostFoundFilter').value;
+        const applyFilter = item => {
+          const matchesSearch = !search || `${item.name} ${item.description} ${item.location}`.toLowerCase().includes(search);
+          const matchesFilter = !filter || item.location === filter;
+          return matchesSearch && matchesFilter;
+        };
+        const filteredLost = lostItems.filter(applyFilter);
+        const filteredFound = foundItems.filter(applyFilter);
+        lostContainer.innerHTML = '';
+        foundContainer.innerHTML = '';
+
+        if (!filteredLost.length) {
+          lostContainer.innerHTML = '<p class="text-muted">No lost items reported.</p>';
+        } else {
+          filteredLost.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'card p-3 mb-2';
+            div.innerHTML = `<strong>${item.name}</strong><p class="mb-1">${item.description}</p><small>${item.date} • ${item.location}</small>`;
+            lostContainer.appendChild(div);
+          });
+        }
+
+        if (!filteredFound.length) {
+          foundContainer.innerHTML = '<p class="text-muted">No found items reported.</p>';
+        } else {
+          filteredFound.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'card p-3 mb-2';
+            div.innerHTML = `<strong>${item.name}</strong><p class="mb-1">${item.description}</p><small>${item.date} • ${item.location}</small>`;
+            foundContainer.appendChild(div);
+          });
+        }
+
+        switchTab('lost');
+      }
+
+      document.getElementById('lostItemForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('lostName').value.trim();
+        const description = document.getElementById('lostDescription').value.trim();
+        const date = document.getElementById('lostDate').value.trim();
+        const location = document.getElementById('lostLocation').value.trim();
+        const contact = document.getElementById('lostContact').value.trim();
+        if (!name || !description || !date || !location) return;
+        await fetch(`${API_BASE}/hostelers/${encodeURIComponent(hosteler.rollno)}/lost-items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, description, date, location, contact })
+        });
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('reportLostModal')).hide();
+        e.target.reset();
+        loadLostFound();
+      });
+
+      document.getElementById('foundItemForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('foundName').value.trim();
+        const description = document.getElementById('foundDescription').value.trim();
+        const date = document.getElementById('foundDate').value.trim();
+        const location = document.getElementById('foundLocation').value.trim();
+        const contact = document.getElementById('foundContact').value.trim();
+        if (!name || !description || !date || !location) return;
+        await fetch(`${API_BASE}/hostelers/${encodeURIComponent(hosteler.rollno)}/found-items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, description, date, location, contact })
+        });
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('reportFoundModal')).hide();
+        e.target.reset();
+        loadLostFound();
+      });
+
+      document.getElementById('lostFoundSearch').addEventListener('input', () => loadLostFound());
+      document.getElementById('lostFoundFilter').addEventListener('change', () => loadLostFound());
 
       loadAccommodation();
     })();
+
+    function openModal(id) {
+      const modalEl = document.getElementById(id);
+      if (!modalEl) return;
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
+
+    function switchTab(tab) {
+      const lostItems = document.getElementById('lostItems');
+      const foundItems = document.getElementById('foundItems');
+      if (!lostItems || !foundItems) return;
+      if (tab === 'found') {
+        lostItems.style.display = 'none';
+        foundItems.style.display = 'block';
+      } else {
+        lostItems.style.display = 'block';
+        foundItems.style.display = 'none';
+      }
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,44 @@
+{
+  "Monday": {
+    "breakfast": "Aloo Paratha, Curd, Pickle, Tea/Coffee",
+    "lunch": "Rice, Chapati, Paneer Butter Masala, Dal Tadka, Salad",
+    "snacks": "Pakora, Tea",
+    "dinner": "Roti, Rice, Mix Veg, Dal Fry, Salad"
+  },
+  "Tuesday": {
+    "breakfast": "Poha, Jalebi, Tea/Coffee",
+    "lunch": "Rice, Chapati, Rajma, Boondi Raita, Salad",
+    "snacks": "Sandwich, Tea",
+    "dinner": "Roti, Rice, Aloo Matar, Dal Tadka, Salad"
+  },
+  "Wednesday": {
+    "breakfast": "Idli, Sambhar, Coconut Chutney, Tea/Coffee",
+    "lunch": "Rice, Chapati, Chole, Bhature, Salad",
+    "snacks": "Biscuit, Tea",
+    "dinner": "Roti, Rice, Palak Paneer, Dal Fry, Salad"
+  },
+  "Thursday": {
+    "breakfast": "Upma, Coconut, Tea/Coffee",
+    "lunch": "Rice, Chapati, Kadhi Pakoda, Salad",
+    "snacks": "Vada, Tea",
+    "dinner": "Roti, Rice, Baingan Bharta, Dal Tadka, Salad"
+  },
+  "Friday": {
+    "breakfast": "Poori, Aloo Sabzi, Tea/Coffee",
+    "lunch": "Rice, Chapati, Matar Paneer, Jeera Rice, Salad",
+    "snacks": "Samosa, Tea",
+    "dinner": "Roti, Rice, Veg Kofta, Dal Fry, Salad"
+  },
+  "Saturday": {
+    "breakfast": "Dosa, Sambhar, Coconut Chutney, Tea/Coffee",
+    "lunch": "Rice, Chapati, Dal Makhani, Salad",
+    "snacks": "Kachori, Tea",
+    "dinner": "Roti, Rice, Malai Kofta, Dal Tadka, Salad"
+  },
+  "Sunday": {
+    "breakfast": "Chole Bhature, Tea/Coffee",
+    "lunch": "Rice, Chapati, Veg Biryani, Raita, Salad",
+    "snacks": "Chat, Tea",
+    "dinner": "Roti, Rice, Paneer Tikka Masala, Dal Fry, Ice Cream"
+  }
+}

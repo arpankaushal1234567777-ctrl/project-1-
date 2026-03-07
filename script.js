@@ -1,5 +1,6 @@
 // Verification State
 let verifiedStudent = null;
+const API_BASE = '/api';
 
 // Load persisted verification if available
 try {
@@ -146,9 +147,10 @@ document.addEventListener('DOMContentLoaded', function() {
           return;
         }
 
-        const res = await fetch("students.json", { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/students`, { cache: "no-store" });
         if (!res.ok) throw new Error("Unable to load students data");
-        const students = await res.json();
+        const payload = await res.json();
+        const students = payload.data || [];
 
         const match = students.find(s => String(s.rollno).trim() === rollno && String(s.dob).trim() === dob);
         if (match) {
@@ -178,7 +180,7 @@ if (ageInput) {
           showSection("form-section");
         } else {
           verifiedStudent = null;
-          messageDiv.textContent = "Verification failed. Please check enrollment number and name.";
+          messageDiv.textContent = "Verification failed. Please check enrollment number and date of birth.";
         }
       } catch (err) {
         verifiedStudent = null;
@@ -289,102 +291,6 @@ if (ageInput) {
     });
   }
 
-  // Handle Lost Item Report
-  const lostItemForm = document.getElementById("lostItemForm");
-  if (lostItemForm) {
-    lostItemForm.addEventListener("submit", async function(e) {
-      e.preventDefault();
-      const name = document.getElementById("lostName").value.trim();
-      const description = document.getElementById("lostDescription").value.trim();
-      const date = document.getElementById("lostDate").value.trim();
-      const location = document.getElementById("lostLocation").value.trim();
-      const contact = document.getElementById("lostContact").value.trim();
-      
-      if (!name || !description || !date || !location) {
-        alert("Please fill all required fields for lost item report.");
-        return;
-      }
-      
-      // Find current hostler
-      const hostler = JSON.parse(localStorage.getItem('currentHosteler'));
-      if (!hostler) {
-        alert("No hostler session found.");
-        return;
-      }
-      
-      // Update lost items in Hostlers.json
-      try {
-        const res = await fetch("Hostlers.json", { cache: "no-store" });
-        const data = await res.json();
-        
-        const index = data.findIndex(h => h.rollno === hostler.rollno);
-        if (index !== -1) {
-          data[index].lostItems.push({ name, description, date, location, contact });
-          await fetch("Hostlers.json", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data)
-          });
-          alert("Lost item reported successfully.");
-          e.target.reset();
-        } else {
-          alert("Hostler not found in database.");
-        }
-      } catch (err) {
-        console.error("Error reporting lost item:", err);
-        alert("Failed to report lost item. Please try again.");
-      }
-    });
-  }
-
-  // Handle Found Item Report
-  const foundItemForm = document.getElementById("foundItemForm");
-  if (foundItemForm) {
-    foundItemForm.addEventListener("submit", async function(e) {
-      e.preventDefault();
-      const name = document.getElementById("foundName").value.trim();
-      const description = document.getElementById("foundDescription").value.trim();
-      const date = document.getElementById("foundDate").value.trim();
-      const location = document.getElementById("foundLocation").value.trim();
-      const contact = document.getElementById("foundContact").value.trim();
-      
-      if (!name || !description || !date || !location) {
-        alert("Please fill all required fields for found item report.");
-        return;
-      }
-      
-      // Find current hostler
-      const hostler = JSON.parse(localStorage.getItem('currentHosteler'));
-      if (!hostler) {
-        alert("No hostler session found.");
-        return;
-      }
-      
-      // Update found items in Hostlers.json
-      try {
-        const res = await fetch("Hostlers.json", { cache: "no-store" });
-        const data = await res.json();
-        
-        const index = data.findIndex(h => h.rollno === hostler.rollno);
-        if (index !== -1) {
-          data[index].foundItems.push({ name, description, date, location, contact });
-          await fetch("Hostlers.json", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data)
-          });
-          alert("Found item reported successfully.");
-          e.target.reset();
-        } else {
-          alert("Hostler not found in database.");
-        }
-      } catch (err) {
-        console.error("Error reporting found item:", err);
-        alert("Failed to report found item. Please try again.");
-      }
-    });
-  }
-
   // Handle hosteler form
   const hostelerForm = document.getElementById('hostelerForm');
   if (hostelerForm) {
@@ -397,8 +303,10 @@ if (ageInput) {
       try {
         if (!/^\d{6}$/.test(roll)) { msg.textContent = 'Invalid enrollment number.'; return; }
         if (!/^\d{8}$/.test(dob)) { msg.textContent = 'Invalid date of birth.'; return; }
-        const res = await fetch('Hostlers.json', { cache: 'no-store' });
-        const hostlers = await res.json();
+        const res = await fetch(`${API_BASE}/hostelers?rollno=${encodeURIComponent(roll)}&dob=${encodeURIComponent(dob)}`, { cache: 'no-store' });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.message || 'Unable to verify hosteler.');
+        const hostlers = payload.data || [];
         const ok = hostlers.find(h => String(h.rollno) === roll && String(h.dob) === dob);
         if (ok) {
           msg.textContent = 'Login successful.';
@@ -452,12 +360,13 @@ function submitRegistrationForm() {
     year,
     accommodation,
     habits,
+    assignedHostel: verifiedStudent.assignedHostel,
     lostItems: [], // Initialize empty arrays
     foundItems: []
   };
 
-  // Store registration info using the PHP script
-  fetch('register.php', {
+  // Store registration info using the backend API
+  fetch(`${API_BASE}/hostelers`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(newHostler)

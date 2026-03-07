@@ -2,7 +2,11 @@
   "name": "hostel-management",
   "version": "1.0.0",
   "scripts": {
+    "start": "node server/index.js",
     "lint": "eslint ."
+  },
+  "dependencies": {
+    "express": "^4.19.2"
   },
   "devDependencies": {
     "eslint": "^9.35.0"

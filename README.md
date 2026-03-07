@@ -1,1 +1,6 @@
-This a hostel management , I built it for my college hostelers and in future will try to add an automatic room allocator based on the habits , year and gender 
+This is a hostel management portal built for college hostelers.
+
+## Run locally
+1. Install dependencies: `npm install`
+2. Start server: `npm start`
+3. Open `http://localhost:3000` in your browser.
